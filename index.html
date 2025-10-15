@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Chaos Prompt Generator</title>
+  <meta name="description" content="Mobile‑first one‑page tool to craft fun, chaotic Sora 2 prompts." />
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <style>
+    :root{
+      --bg:#e0f5eb;
+      --frame:#f6fff7;
+      --ink:#071418;
+      --muted:#3d575d;
+      --accent:#ff6b4a;
+      --accent2:#4450ff;
+      --line:#061418;
+      --soft-line:rgba(7,20,24,.15);
+      --radius:28px;
+      --pad:20px;
+      --gap:20px;
+      --shadow:0 20px 45px rgba(7,20,24,.15);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:"Space Grotesk","Futura","Avenir Next","Segoe UI",sans-serif;background:radial-gradient(520px 520px at 10% 5%,rgba(68,80,255,.18),transparent 60%),radial-gradient(600px 600px at 95% 95%,rgba(255,107,74,.16),transparent 55%),var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;padding:48px 20px}
+    .wrap{max-width:1080px;margin:auto;background:var(--frame);border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:36px;display:grid;gap:36px;position:relative;overflow:hidden}
+    .wrap::before,.wrap::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--line);top:22px;background:var(--frame)}
+    .wrap::before{left:22px}
+    .wrap::after{right:22px}
+    header{display:flex;align-items:center;gap:18px;justify-content:space-between;padding-bottom:18px;border-bottom:2px solid var(--line)}
+    .logo{font-weight:700;font-size:1.05rem;letter-spacing:.12em;display:flex;align-items:center;gap:12px;text-transform:uppercase}
+    .logo img{width:34px;height:34px;border-radius:10px;box-shadow:0 4px 12px rgba(7,20,24,.22)}
+    .badge{border:2px solid var(--line);padding:6px 12px;border-radius:999px;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;background:#fff;display:inline-flex;align-items:center;gap:8px}
+    .badge::before{content:"//";font-weight:600}
+    .hero{display:grid;gap:24px;grid-template-columns:1fr;align-items:start}
+    .hero-copy{max-width:520px}
+    h1{font-size:3rem;margin:18px 0 16px;line-height:1.05;max-width:480px}
+    .grid{display:grid;gap:var(--gap)}
+    @media(min-width:880px){.grid{grid-template-columns:1fr 1fr}}
+    .card{background:rgba(255,255,255,.82);border:2px solid var(--line);border-radius:22px;box-shadow:0 12px 25px rgba(7,20,24,.08);position:relative;overflow:hidden}
+    .card::after{content:"";position:absolute;top:-50px;right:-30px;width:150px;height:150px;border:2px solid var(--soft-line);border-radius:50%;opacity:.35}
+    .card h2{font-size:1.15rem;margin:0 0 14px;color:var(--ink);text-transform:uppercase;letter-spacing:.08em}
+    .card .inner{padding:var(--pad);position:relative;z-index:1}
+    label{display:block;font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:12px 0 8px}
+    input[type="text"], textarea, select{width:100%;background:#fff;border:2px solid var(--soft-line);border-radius:16px;color:var(--ink);padding:12px 14px;font-size:1rem;outline:none;transition:border-color .2s,box-shadow .2s}
+    input[type="text"]:focus, textarea:focus, select:focus{border-color:var(--line);box-shadow:0 0 0 4px rgba(68,80,255,.15)}
+    textarea{min-height:160px;resize:vertical;font-family:"IBM Plex Mono","Menlo","Consolas",monospace;border-radius:18px}
+    select{appearance:none;background-image:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="12" height="8" viewBox="0 0 12 8"%3E%3Cpath fill="%23061418" d="M6 8L0 0h12z"/%3E%3C/svg%3E');background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+    .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .row>*{flex:1}
+    .slider{appearance:none;width:100%;height:14px;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:999px;outline:none;border:2px solid var(--line)}
+    .slider::-webkit-slider-thumb{appearance:none;width:24px;height:24px;background:#fff;border:2px solid var(--line);border-radius:50%;box-shadow:0 4px 8px rgba(7,20,24,.2)}
+    .btn{appearance:none;border:2px solid var(--line);border-radius:16px;padding:12px 18px;font-weight:600;font-size:.95rem;letter-spacing:.02em;text-transform:uppercase;cursor:pointer;background:#fff;transition:transform .15s,box-shadow .15s,background .15s}
+    .btn.primary{background:var(--line);color:#fff}
+    .btn.accent{background:var(--accent);color:#fff;border-color:var(--line)}
+    .btn.ghost{background:transparent;color:var(--ink)}
+    .btn.ok{background:#33d6a6;color:#04181b;border-color:var(--line)}
+    .btn:hover{transform:translateY(-1px);box-shadow:0 10px 20px rgba(7,20,24,.12)}
+    .btn:active{transform:translateY(0)}
+    .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .mono{font-family:"IBM Plex Mono","Menlo","Consolas",monospace}
+    .pill{display:inline-flex;align-items:center;gap:8px;border:2px dashed var(--soft-line);padding:8px 12px;border-radius:14px;color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;background:rgba(255,255,255,.8)}
+    .pill input{accent-color:var(--accent2)}
+    details{background:rgba(255,255,255,.65);border:2px solid var(--soft-line);border-radius:16px;padding:12px;margin-top:16px}
+    summary{cursor:pointer;color:var(--ink);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+    ul{padding-left:20px;margin:8px 0}
+    .footer{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;text-align:center;margin:0;padding-top:18px;border-top:2px solid var(--line)}
+    .tiny{font-size:.78rem;color:var(--muted)}
+    .kbd{border:2px solid var(--soft-line);padding:2px 6px;border-radius:6px;background:#fff;font-size:.75rem}
+    @media(max-width:820px){
+      body{padding:24px 12px}
+      .wrap{padding:28px;border-radius:22px}
+      header{flex-direction:column;align-items:flex-start;gap:16px}
+      .hero{grid-template-columns:1fr;gap:22px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">
+        <img src="logo.svg" alt="Chaos Prompt Generator logo">
+        <span>Chaos Prompt Generator</span>
+      </div>
+      <span class="badge">Built by RachellDev</span>
+    </header>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <h1>Chaotic prompts for Sora 2</h1>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <div class="inner">
+          <h2>Prompt Ingredients</h2>
+          <label>Main subject</label>
+          <input id="subject" type="text" placeholder="pirate cat; neon courier; synth-pop historian"/>
+          <label>Action</label>
+          <input id="action" type="text" placeholder="racing a hover taxi; glitching into frame; dueling with bubble tea"/>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="inner">
+          <h2>Look + Camera</h2>
+          <div class="row">
+            <div>
+              <label>Framing</label>
+              <select id="framing">
+                <option>wide</option>
+                <option>medium</option>
+                <option>medium close‑up</option>
+                <option>close‑up</option>
+                <option>extreme wide</option>
+                <option>over-the-shoulder</option>
+                <option>low-angle hero</option>
+                <option>overhead top shot</option>
+                <option>handheld POV</option>
+              </select>
+            </div>
+            <div>
+              <label>Camera move</label>
+              <select id="move">
+                <option>dolly in</option>
+                <option>dolly out</option>
+                <option>handheld walk</option>
+                <option>static locked</option>
+                <option>slow pan</option>
+              </select>
+            </div>
+          </div>
+          <label>Lighting vibe</label>
+          <select id="light">
+            <option>soft daylight</option>
+            <option>golden hour</option>
+            <option>neon glow</option>
+            <option>moody overcast</option>
+            <option>harsh spotlight</option>
+            <option>rain-soaked neon</option>
+            <option>bioluminescent midnight</option>
+            <option>stage strobe pulses</option>
+            <option>dusky lantern-lit</option>
+            <option>underwater caustics</option>
+          </select>
+          <label>Audio cue</label>
+          <select id="audio">
+            <option value="">Let chaos choose the soundtrack</option>
+            <option>analog synth swell, glitchy riser, crowd gasp FX</option>
+            <option>vintage drum break with chopped vox</option>
+            <option>lo-fi radio static morphing into hyperpop drop</option>
+            <option>distorted stadium chant with sub-bass swells</option>
+            <option>orchestral hits over sci-fi braams</option>
+            <option>8-bit arpeggios crashing into dubstep wobble</option>
+            <option>loose jazz trio with record crackle</option>
+            <option>percussive taiko with metallic rattles</option>
+            <option>whispered choir with reversed cymbals</option>
+            <option>garage punk guitar with cassette tape hiss</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="inner">
+        <h2>Chaos Console</h2>
+        <label>Chaos level <span class="tiny">(adds wild adjectives and twists)</span></label>
+        <input id="chaos" class="slider" type="range" min="0" max="100" value="55" />
+        <div class="tools">
+          <span id="chaosVal" class="pill">55%</span>
+          <button class="btn primary" id="generate">Generate</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="inner">
+        <h2>Prompt Output</h2>
+        <textarea id="out" class="mono" placeholder="Your Sora 2 prompt will appear here…"></textarea>
+        <div class="tools">
+          <button class="btn accent" id="copy">Copy</button>
+          <span class="tiny">Tip: long‑press inside the box to select on older iOS.</span>
+        </div>
+      </div>
+    </section>
+
+    <p class="footer">All synthesis happens on-device. Stay playful, stay weird.</p>
+  </div>
+
+<script>
+const $ = sel => document.querySelector(sel);
+const els = {
+  subject: $('#subject'), action: $('#action'),
+  framing: $('#framing'), move: $('#move'),
+  light: $('#light'), audio: $('#audio'), chaos: $('#chaos'),
+  chaosVal: $('#chaosVal'), out: $('#out'),
+  gen: $('#generate'), copy: $('#copy')
+};
+
+// -------- suggestion pools --------
+const POOLS = {
+  subjects:[
+    'pirate cat','juggling octopus','skateboarding grandma','androgynous android barista','frog in a tux',
+    'astronaut dog','wizard raccoon','talking traffic cone','inflatable dinosaur','mime detective'
+  ],
+  actions:[
+    'chasing a flying donut','speed‑walking with tiny steps','attempting a cartwheel','having a rap battle with a seagull',
+    'juggling tacos','arguing with a vending machine','doing parkour between couches','moonwalking badly','riding a Roomba',
+    'conducting an invisible orchestra'
+  ]
+};
+
+const PLACES = [
+  'mint-green command center','midnight arcade pier','rooftop noodle lab','underground mushroom subway',
+  'neon jungle mall','haunted bowling alley','desert gas station in the rain','festival of paper lanterns'
+];
+
+const AUDIO_FALLBACKS = [
+  'analog synth swell, glitchy riser, crowd gasp FX',
+  'vintage drum break with chopped vox',
+  'lo-fi radio static morphing into hyperpop drop',
+  'distorted stadium chant with sub-bass swells',
+  'orchestral hits over sci-fi braams',
+  '8-bit arpeggios crashing into dubstep wobble',
+  'loose jazz trio with record crackle',
+  'percussive taiko with metallic rattles',
+  'whispered choir with reversed cymbals',
+  'garage punk guitar with cassette tape hiss'
+];
+
+const CHAOS_TONES = [
+  'grounded and believable',
+  'playfully heightened',
+  'boldly surreal',
+  'full-on glitch carnival'
+];
+
+const CONSTRAINT_SNIPPETS = [
+  'keep physical beats feasible',
+  'ensure primary subject stays sharp',
+  'avoid motion blur that obscures action',
+  'maintain smooth camera stability',
+  'protect viewers from rapid strobe',
+  'respect simple staging for clean silhouettes',
+  'retain legible facial expressions',
+  'prevent overlapping props from blocking talent',
+  'honor safety rigging limits',
+  'stay within practical VFX scope'
+];
+
+const SYSTEM_PROMPT = `You are Chaos Director, a veteran Sora v2 prompt engineer.
+Craft 15-second video prompts that are cinematic, character-driven, and wildly imaginative when asked.
+Always reply with ONLY the prompt text—no commentary, no prefacing.
+Use exactly five lines formatted as:
+Camera: <shot details with framing + move + lighting>.
+Scene: <vivid subject, action, environment>.
+Chaos Beats: <1-2 dynamic twists or emergent moments>.
+Audio: <sound design or musical cues>.
+Constraints: <3-4 concise guardrails ensuring production-ready realism, varied phrasing each time>.
+Keep each line punchy; amplify energy based on the provided chaos slider.`;
+
+// -------- helpers --------
+const pick = arr => arr[(Math.random()*arr.length)|0];
+const clamp = (v,min,max)=>Math.max(min,Math.min(max,v));
+
+function buildUserPrompt(ctx){
+  return [
+    'Sora v2 prompt request.',
+    `Chaos slider: ${ctx.chaos}/100 (${ctx.chaosTone}).`,
+    'Respect the creative controls and invent stellar details when blanks are provided.',
+    `Subject: ${ctx.subject}`,
+    `Action: ${ctx.action}`,
+    `Setting request: ${ctx.location}`,
+    `Camera framing: ${ctx.framing}`,
+    `Camera move: ${ctx.move}`,
+    `Lighting vibe: ${ctx.light}`,
+    `Audio cue: ${ctx.audio}`,
+    '',
+    'Requirements:',
+    '- Obey the five-line format from the system prompt.',
+    '- Use present tense, crisp cinematic language.',
+    '- Fuse chaos energy into the Scene + Chaos Beats lines while keeping things filmable.',
+    '- Constraints line: pick 3-4 short guardrails appropriate to the request; vary wording every time.',
+    '- Never mention you are an AI or explain the choices.',
+    ''
+  ].join('\n');
+}
+
+function localFallback(ctx){
+  const chaos = ctx.chaos;
+  const adjectives = chaos>80?['hyper-surreal','glitch-streaked','neon-dripping']:
+                    chaos>60?['punchy','kaleidoscopic','electric']:
+                    chaos>40?['stylized','dynamic']:
+                    chaos>20?['playful','slightly off-kilter']:
+                    ['grounded','polished'];
+  const chaosBeat = chaos>70
+    ? `Chaos Beats: sudden ${pick(['time-loop flickers','strobe portal ripples','confetti explosions'])} as ${ctx.subject.split(' ')[0]} dodges a shower of holographic icons.`
+    : `Chaos Beats: subtle ${pick(['lens-flares','slow-motion zoom','camera whip'])} to accent the action.`;
+  const constraintsLine = buildConstraintsLine();
+  return [
+    `Camera: ${capitalize(ctx.framing)} framing. Smooth ${ctx.move} with ${ctx.light}.`,
+    `Scene: ${capitalize(ctx.subject)} ${ctx.action} through ${ctx.location}, ${adjectives.join(', ')} energy.`,
+    chaosBeat,
+    `Audio: ${ctx.audio}.`,
+    constraintsLine
+  ].join('\n');
+}
+
+function capitalize(s){return s? s[0].toUpperCase()+s.slice(1) : s}
+
+async function requestGroq({system,user,temperature}){
+  const res = await fetch('/api/prompt',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({system,user,temperature})
+  });
+  if(!res.ok){
+    const text = await res.text();
+    throw new Error(`Groq request failed: ${res.status} ${text}`);
+  }
+  const data = await res.json();
+  return (data.prompt||'').trim();
+}
+
+function chaosTone(level){
+  if(level<25) return CHAOS_TONES[0];
+  if(level<50) return CHAOS_TONES[1];
+  if(level<75) return CHAOS_TONES[2];
+  return CHAOS_TONES[3];
+}
+
+function buildConstraintsLine(){
+  const shuffled = [...CONSTRAINT_SNIPPETS].sort(()=>Math.random()-.5);
+  const slice = shuffled.slice(0,3 + ((Math.random()*100)>65?1:0));
+  return 'Constraints: ' + slice.join(', ') + '.';
+}
+
+let loading=false;
+function setLoading(isLoading){
+  loading = isLoading;
+  els.gen.disabled = isLoading;
+  els.gen.textContent = isLoading? 'Generating…' : 'Generate';
+}
+
+// -------- UI events --------
+els.chaos.addEventListener('input',()=>els.chaosVal.textContent = els.chaos.value + '%');
+
+els.gen.addEventListener('click',async ()=>{
+  if(loading) return;
+  const chaosVal = +els.chaos.value;
+  const ctx = {
+    chaos: chaosVal,
+    chaosTone: chaosTone(chaosVal),
+    subject: els.subject.value.trim() || pick(POOLS.subjects),
+    action: els.action.value.trim() || pick(POOLS.actions),
+    location: pick(PLACES),
+    framing: els.framing.value,
+    move: els.move.value,
+    light: els.light.value,
+    audio: els.audio.value.trim() || pick(AUDIO_FALLBACKS)
+  };
+
+  const userPrompt = buildUserPrompt(ctx);
+  const temperature = clamp(0.55 + (chaosVal/100)*0.35, 0.55, 0.9);
+
+  setLoading(true);
+  try{
+    const prompt = await requestGroq({system:SYSTEM_PROMPT,user:userPrompt,temperature});
+    if(!prompt) throw new Error('Empty response from Groq');
+    els.out.value = prompt;
+  }catch(err){
+    console.error(err);
+    els.out.value = localFallback(ctx);
+    toast('Groq unavailable — used local chaos fallback');
+  }finally{
+    setLoading(false);
+    els.out.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+});
+
+els.copy.addEventListener('click',copyOut);
+
+// -------- copy helper --------
+async function copyOut(){
+  try{
+    await navigator.clipboard.writeText(els.out.value);
+    toast('Copied');
+  }catch(e){
+    els.out.focus();
+    els.out.select();
+    document.execCommand('copy');
+    toast('Copied (fallback)');
+  }
+}
+
+// -------- tiny toast --------
+let toastDiv;
+function toast(msg){
+  if(!toastDiv){toastDiv=document.createElement('div');document.body.appendChild(toastDiv);}
+  toastDiv.textContent=msg;
+  Object.assign(toastDiv.style,{
+    position:'fixed',left:'50%',bottom:`calc(18px + env(safe-area-inset-bottom))`,transform:'translateX(-50%)',
+    background:'rgba(255,255,255,.1)',border:'1px solid rgba(255,255,255,.2)',padding:'10px 12px',borderRadius:'12px',
+    color:'var(--ink)',backdropFilter:'blur(6px)',zIndex:99,transition:'opacity .2s',opacity:1
+  });
+  clearTimeout(toastDiv._t);
+  toastDiv._t=setTimeout(()=>toastDiv.style.opacity=0,1400);
+}
+
+// -------- init --------
+generatePromptInitial();
+
+function generatePromptInitial(){
+  els.out.value = localFallback({
+    chaos:+els.chaos.value,
+    chaosTone: chaosTone(+els.chaos.value),
+    subject: pick(POOLS.subjects),
+    action: pick(POOLS.actions),
+    location: pick(PLACES),
+    framing: els.framing.value,
+    move: els.move.value,
+    light: els.light.value,
+    audio: pick(AUDIO_FALLBACKS)
+  });
+}
+</script>
+</body>
+</html>

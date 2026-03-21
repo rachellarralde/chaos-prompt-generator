@@ -4,190 +4,222 @@ import { readFile, stat } from 'fs/promises';
 import { createReadStream } from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { buildBattleContext, getBattleModels, runBattle } from './lib/battle.js';
+import { loadLeaderboardSnapshot, recordBattle } from './lib/leaderboard.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = __dirname;
+const LEADERBOARD_FILE = path.join(ROOT, 'data', 'leaderboard.json');
 
 await loadEnv();
 
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
-if(!GROQ_API_KEY){
-  console.warn('[Groq] Warning: GROQ_API_KEY is not defined. POST /api/prompt will respond with 500 errors.');
+if (!GROQ_API_KEY) {
+  console.warn('[Groq] Warning: GROQ_API_KEY is not defined. POST /api/battle will return 500.');
 }
 
 const RATE_LIMIT_WINDOW_MS = Number(process.env.RATE_LIMIT_WINDOW_MS || 60_000);
-const RATE_LIMIT_MAX = Number(process.env.RATE_LIMIT_MAX || 20);
+const RATE_LIMIT_MAX = Number(process.env.RATE_LIMIT_MAX || 12);
 const rateBucket = new Map();
 
 const MIME_TYPES = {
-  '.html':'text/html; charset=utf-8',
-  '.js':'application/javascript; charset=utf-8',
-  '.mjs':'application/javascript; charset=utf-8',
-  '.css':'text/css; charset=utf-8',
-  '.json':'application/json; charset=utf-8',
-  '.png':'image/png',
-  '.jpg':'image/jpeg',
-  '.jpeg':'image/jpeg',
-  '.svg':'image/svg+xml',
-  '.ico':'image/x-icon',
-  '.txt':'text/plain; charset=utf-8'
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
+  '.txt': 'text/plain; charset=utf-8'
 };
 
-const server = http.createServer(async (req,res)=>{
+const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
 
-  if(req.method === 'POST' && url.pathname === '/api/prompt'){
-    return handlePromptRequest(req,res);
+  if (req.method === 'GET' && url.pathname === '/api/leaderboard') {
+    return handleLeaderboardRequest(res);
   }
 
-  if(req.method === 'GET'){
+  if (req.method === 'POST' && url.pathname === '/api/battle') {
+    return handleBattleRequest(req, res);
+  }
+
+  if (req.method === 'GET') {
     return serveStatic(url, res);
   }
 
-  res.writeHead(405, {'Content-Type':'text/plain'});
+  res.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8' });
   res.end('Method Not Allowed');
 });
 
 const PORT = Number(process.env.PORT || 3000);
-server.listen(PORT, ()=>{
-  console.log(`Chaos Prompt Lab listening on http://localhost:${PORT}`);
+server.listen(PORT, () => {
+  console.log(`Chaos Prompt Battleground listening on http://localhost:${PORT}`);
 });
 
-async function serveStatic(url, res){
+async function serveStatic(url, res) {
   let pathname = decodeURIComponent(url.pathname);
-  if(pathname === '/') pathname = '/index.html';
+  if (pathname === '/') pathname = '/index.html';
 
   const safePath = path.normalize(pathname).replace(/^(\.\.[/\\])+/, '');
   const fullPath = path.join(ROOT, safePath);
 
-  try{
+  try {
     const fileStat = await stat(fullPath);
-    if(fileStat.isDirectory()){
-      res.writeHead(403, {'Content-Type':'text/plain'});
+    if (fileStat.isDirectory()) {
+      res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
       res.end('Directory access is forbidden');
       return;
     }
-  }catch(err){
-    res.writeHead(404, {'Content-Type':'text/plain'});
+  } catch {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Not found');
     return;
   }
 
   const ext = path.extname(fullPath);
   const contentType = MIME_TYPES[ext] || 'application/octet-stream';
-  res.writeHead(200, {'Content-Type':contentType});
+  res.writeHead(200, { 'Content-Type': contentType });
   createReadStream(fullPath).pipe(res);
 }
 
-async function handlePromptRequest(req,res){
-  if(!GROQ_API_KEY){
-    sendJson(res,500,{error:'Server not configured for AI generation'});
-    return;
+async function handleLeaderboardRequest(res) {
+  try {
+    const leaderboard = await loadLeaderboardSnapshot(LEADERBOARD_FILE);
+    sendJson(res, 200, {
+      leaderboard,
+      models: getBattleModels()
+    });
+  } catch (error) {
+    console.error('[leaderboard] Unable to load leaderboard', error);
+    sendJson(res, 500, { error: 'Unable to load leaderboard' });
   }
+}
 
-  let body = '';
-  for await (const chunk of req){
-    body += chunk.toString();
-    if(body.length > 1e6){
-      sendJson(res,413,{error:'Request body too large'});
-      return;
-    }
-  }
-
-  let payload;
-  try{
-    payload = body? JSON.parse(body) : {};
-  }catch(err){
-    sendJson(res,400,{error:'Invalid JSON payload'});
+async function handleBattleRequest(req, res) {
+  if (!GROQ_API_KEY) {
+    sendJson(res, 500, { error: 'Server not configured for AI generation' });
     return;
   }
 
   const clientKey = rateLimitKey(req);
-  if(isRateLimited(clientKey)){
-    sendJson(res,429,{error:'Too many requests. Please wait a moment and try again.'});
+  if (isRateLimited(clientKey)) {
+    sendJson(res, 429, { error: 'Too many battle requests. Slow down for a minute.' });
     return;
   }
 
-  const { system, user, temperature = 0.7 } = payload || {};
-  if(typeof system !== 'string' || typeof user !== 'string' || !system.trim() || !user.trim()){
-    sendJson(res,400,{error:'System and user prompts are required'});
-    return;
-  }
-  if(system.length > 6000 || user.length > 6000){
-    sendJson(res,413,{error:'Prompt content too large'});
+  let payload;
+  try {
+    payload = await readJsonBody(req);
+  } catch (error) {
+    sendJson(res, error.statusCode || 400, { error: error.message || 'Invalid JSON payload' });
     return;
   }
 
-  try{
-    const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions',{
-      method:'POST',
-      headers:{
-        'Content-Type':'application/json',
-        'Authorization':`Bearer ${GROQ_API_KEY}`
-      },
-      body:JSON.stringify({
-        model:'mixtral-8x7b-32768',
-        temperature,
-        max_tokens:380,
-        top_p:0.95,
-        frequency_penalty:0.2,
-        presence_penalty:0.15,
-        messages:[
-          {role:'system', content:system},
-          {role:'user', content:user}
-        ]
-      })
+  const models = parseRequestedModels(payload?.models);
+  if (!models.length) {
+    sendJson(res, 400, { error: 'At least one model is required' });
+    return;
+  }
+
+  const ctx = buildBattleContext(payload);
+
+  try {
+    const battle = await runBattle({
+      apiKey: GROQ_API_KEY,
+      models,
+      ctx
     });
 
-    const data = await groqRes.json().catch(()=>null);
-
-    if(!groqRes.ok){
-      console.error('[Groq] API error', groqRes.status, data);
-      sendJson(res, 502, {error:'Unable to generate prompt right now'});
+    if (!battle.successfulModels) {
+      sendJson(res, 502, {
+        error: 'Every model failed this round',
+        battle
+      });
       return;
     }
 
-    const prompt = data?.choices?.[0]?.message?.content || '';
-    sendJson(res,200,{prompt});
-  }catch(err){
-    console.error('[Groq] Request failed', err);
-    sendJson(res,502,{error:'Unable to reach generation service'});
+    const leaderboard = await recordBattle(LEADERBOARD_FILE, battle);
+    sendJson(res, 200, {
+      battle,
+      leaderboard
+    });
+  } catch (error) {
+    console.error('[battle] Unable to run battle', error);
+    sendJson(res, 502, { error: 'Unable to run prompt battle right now' });
   }
 }
 
-async function loadEnv(){
-  try{
-    const envRaw = await readFile(path.join(ROOT,'.env'),'utf8');
-    for(const line of envRaw.split(/\r?\n/)){
-      if(!line || line.trim().startsWith('#')) continue;
+async function readJsonBody(req) {
+  let body = '';
+
+  for await (const chunk of req) {
+    body += chunk.toString();
+    if (body.length > 25_000) {
+      const error = new Error('Request body too large');
+      error.statusCode = 413;
+      throw error;
+    }
+  }
+
+  if (!body.trim()) return {};
+
+  try {
+    return JSON.parse(body);
+  } catch {
+    const error = new Error('Invalid JSON payload');
+    error.statusCode = 400;
+    throw error;
+  }
+}
+
+async function loadEnv() {
+  try {
+    const envRaw = await readFile(path.join(ROOT, '.env'), 'utf8');
+    for (const line of envRaw.split(/\r?\n/)) {
+      if (!line || line.trim().startsWith('#')) continue;
       const idx = line.indexOf('=');
-      if(idx === -1) continue;
-      const key = line.slice(0,idx).trim();
-      const value = line.slice(idx+1).trim();
-      if(key && !(key in process.env)){
+      if (idx === -1) continue;
+      const key = line.slice(0, idx).trim();
+      const value = line.slice(idx + 1).trim();
+      if (key && !(key in process.env)) {
         process.env[key] = value;
       }
     }
-  }catch(err){
-    // no .env file, ignore
+  } catch {
+    // No local env file.
   }
 }
 
-function sendJson(res,statusCode,payload){
-  res.writeHead(statusCode, {'Content-Type':'application/json'});
+function parseRequestedModels(models) {
+  if (!Array.isArray(models)) {
+    return getBattleModels();
+  }
+
+  return models
+    .map((model) => String(model || '').trim())
+    .filter(Boolean)
+    .slice(0, 8);
+}
+
+function sendJson(res, statusCode, payload) {
+  res.writeHead(statusCode, { 'Content-Type': 'application/json; charset=utf-8' });
   res.end(JSON.stringify(payload));
 }
 
-function rateLimitKey(req){
+function rateLimitKey(req) {
   return req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket.remoteAddress || 'unknown';
 }
 
-function isRateLimited(key){
+function isRateLimited(key) {
   const now = Date.now();
-  const bucket = rateBucket.get(key) || {count:0, expires: now + RATE_LIMIT_WINDOW_MS};
+  const bucket = rateBucket.get(key) || { count: 0, expires: now + RATE_LIMIT_WINDOW_MS };
 
-  if(now > bucket.expires){
+  if (now > bucket.expires) {
     bucket.count = 0;
     bucket.expires = now + RATE_LIMIT_WINDOW_MS;
   }

@@ -3,427 +3,1363 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Chaos Prompt Generator</title>
-  <meta name="description" content="Mobile‑first one‑page tool to craft fun, chaotic Sora 2 prompts." />
+  <title>Chaos Prompt Battleground</title>
+  <meta name="description" content="A fun, chaotic, sleek battleground where models invent wild prompts and fight for leaderboard points." />
   <link rel="icon" type="image/svg+xml" href="logo.svg" />
   <style>
     :root{
-      --bg:#e0f5eb;
-      --frame:#f6fff7;
-      --ink:#071418;
-      --muted:#3d575d;
-      --accent:#ff6b4a;
-      --accent2:#4450ff;
-      --line:#061418;
-      --soft-line:rgba(7,20,24,.15);
-      --radius:28px;
-      --pad:20px;
-      --gap:20px;
-      --shadow:0 20px 45px rgba(7,20,24,.15);
+      --bg:#fff7e8;
+      --paper:#fffaf1;
+      --paper-2:#fff0cb;
+      --ink:#171717;
+      --muted:#6e6253;
+      --line:rgba(23,23,23,.12);
+      --line-strong:rgba(23,23,23,.2);
+      --red:#ff5a36;
+      --gold:#ffcf33;
+      --jade:#15a085;
+      --sky:#65c8ff;
+      --peach:#ffccb8;
+      --arcade:#7d5cff;
+      --arcade-soft:#d8d0ff;
+      --shadow:0 22px 70px rgba(99,62,18,.12);
+      --radius-xl:36px;
+      --radius-lg:28px;
+      --radius-md:20px;
+      --radius-sm:14px;
+      --max:1320px;
     }
+
     *{box-sizing:border-box}
-    body{margin:0;font-family:"Space Grotesk","Futura","Avenir Next","Segoe UI",sans-serif;background:radial-gradient(520px 520px at 10% 5%,rgba(68,80,255,.18),transparent 60%),radial-gradient(600px 600px at 95% 95%,rgba(255,107,74,.16),transparent 55%),var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;padding:48px 20px}
-    .wrap{max-width:1080px;margin:auto;background:var(--frame);border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:36px;display:grid;gap:36px;position:relative;overflow:hidden}
-    .wrap::before,.wrap::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--line);top:22px;background:var(--frame)}
-    .wrap::before{left:22px}
-    .wrap::after{right:22px}
-    header{display:flex;align-items:center;gap:18px;justify-content:space-between;padding-bottom:18px;border-bottom:2px solid var(--line)}
-    .logo{font-weight:700;font-size:1.05rem;letter-spacing:.12em;display:flex;align-items:center;gap:12px;text-transform:uppercase}
-    .logo img{width:34px;height:34px;border-radius:10px;box-shadow:0 4px 12px rgba(7,20,24,.22)}
-    .badge{border:2px solid var(--line);padding:6px 12px;border-radius:999px;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;background:#fff;display:inline-flex;align-items:center;gap:8px}
-    .badge::before{content:"//";font-weight:600}
-    .hero{display:grid;gap:24px;grid-template-columns:1fr;align-items:start}
-    .hero-copy{max-width:520px}
-    h1{font-size:3rem;margin:18px 0 16px;line-height:1.05;max-width:480px}
-    .grid{display:grid;gap:var(--gap)}
-    @media(min-width:880px){.grid{grid-template-columns:1fr 1fr}}
-    .card{background:rgba(255,255,255,.82);border:2px solid var(--line);border-radius:22px;box-shadow:0 12px 25px rgba(7,20,24,.08);position:relative;overflow:hidden}
-    .card::after{content:"";position:absolute;top:-50px;right:-30px;width:150px;height:150px;border:2px solid var(--soft-line);border-radius:50%;opacity:.35}
-    .card h2{font-size:1.15rem;margin:0 0 14px;color:var(--ink);text-transform:uppercase;letter-spacing:.08em}
-    .card .inner{padding:var(--pad);position:relative;z-index:1}
-    label{display:block;font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:12px 0 8px}
-    input[type="text"], textarea, select{width:100%;background:#fff;border:2px solid var(--soft-line);border-radius:16px;color:var(--ink);padding:12px 14px;font-size:1rem;outline:none;transition:border-color .2s,box-shadow .2s}
-    input[type="text"]:focus, textarea:focus, select:focus{border-color:var(--line);box-shadow:0 0 0 4px rgba(68,80,255,.15)}
-    textarea{min-height:160px;resize:vertical;font-family:"IBM Plex Mono","Menlo","Consolas",monospace;border-radius:18px}
-    select{appearance:none;background-image:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="12" height="8" viewBox="0 0 12 8"%3E%3Cpath fill="%23061418" d="M6 8L0 0h12z"/%3E%3C/svg%3E');background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
-    .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-    .row>*{flex:1}
-    .slider{appearance:none;width:100%;height:14px;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:999px;outline:none;border:2px solid var(--line)}
-    .slider::-webkit-slider-thumb{appearance:none;width:24px;height:24px;background:#fff;border:2px solid var(--line);border-radius:50%;box-shadow:0 4px 8px rgba(7,20,24,.2)}
-    .btn{appearance:none;border:2px solid var(--line);border-radius:16px;padding:12px 18px;font-weight:600;font-size:.95rem;letter-spacing:.02em;text-transform:uppercase;cursor:pointer;background:#fff;transition:transform .15s,box-shadow .15s,background .15s}
-    .btn.primary{background:var(--line);color:#fff}
-    .btn.accent{background:var(--accent);color:#fff;border-color:var(--line)}
-    .btn.ghost{background:transparent;color:var(--ink)}
-    .btn.ok{background:#33d6a6;color:#04181b;border-color:var(--line)}
-    .btn:hover{transform:translateY(-1px);box-shadow:0 10px 20px rgba(7,20,24,.12)}
+    html{scroll-behavior:smooth}
+
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family:"Avenir Next","Helvetica Neue","Segoe UI",sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(255,207,51,.24), transparent 22%),
+        radial-gradient(circle at 85% 18%, rgba(101,200,255,.2), transparent 18%),
+        radial-gradient(circle at 80% 78%, rgba(255,90,54,.16), transparent 24%),
+        linear-gradient(180deg, #fff7ec 0%, #fff0df 42%, #fff7e8 100%);
+      padding:18px;
+      overflow-x:hidden;
+    }
+
+    body::before,
+    body::after{
+      content:"";
+      position:fixed;
+      inset:auto;
+      pointer-events:none;
+      z-index:0;
+      opacity:.9;
+    }
+
+    body::before{
+      width:260px;
+      height:260px;
+      top:-40px;
+      right:-70px;
+      border-radius:44% 56% 57% 43% / 42% 45% 55% 58%;
+      background:linear-gradient(135deg, rgba(255,90,54,.18), rgba(255,207,51,.16));
+      animation:floatBlob 10s ease-in-out infinite;
+    }
+
+    body::after{
+      width:220px;
+      height:220px;
+      bottom:-60px;
+      left:-50px;
+      border-radius:57% 43% 48% 52% / 57% 55% 45% 43%;
+      background:linear-gradient(135deg, rgba(21,160,133,.14), rgba(101,200,255,.18));
+      animation:floatBlob 12s ease-in-out infinite reverse;
+    }
+
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    code{font-family:"SFMono-Regular","Menlo","Monaco","Courier New",monospace}
+
+    .app{
+      width:min(100%, var(--max));
+      margin:0 auto;
+      position:relative;
+      z-index:1;
+      display:grid;
+      gap:18px;
+    }
+
+    .hero{
+      position:relative;
+      overflow:hidden;
+      border:1px solid var(--line);
+      border-radius:42px;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.9), rgba(255,246,230,.92)),
+        var(--paper);
+      box-shadow:var(--shadow);
+      padding:28px;
+      display:grid;
+      gap:22px;
+    }
+
+    .hero::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+        linear-gradient(130deg, rgba(255,90,54,.08), transparent 28%),
+        linear-gradient(310deg, rgba(21,160,133,.08), transparent 38%);
+      pointer-events:none;
+    }
+
+    .hero-top,
+    .hero-main,
+    .hero-meta,
+    .section-head,
+    .toolbar,
+    .score-row,
+    .card-top,
+    .recent-item{
+      position:relative;
+      z-index:1;
+    }
+
+    .hero-top,
+    .section-head,
+    .toolbar,
+    .score-row,
+    .card-top{
+      display:flex;
+      gap:12px;
+      justify-content:space-between;
+      align-items:flex-start;
+      flex-wrap:wrap;
+    }
+
+    .brand{
+      display:inline-flex;
+      align-items:center;
+      gap:12px;
+      text-transform:uppercase;
+      letter-spacing:.16em;
+      font-size:.8rem;
+      color:var(--muted);
+    }
+
+    .brand img{
+      width:42px;
+      height:42px;
+      padding:8px;
+      border-radius:16px;
+      background:white;
+      border:1px solid var(--line);
+      box-shadow:0 10px 24px rgba(18,18,18,.08);
+    }
+
+    .pill,
+    .model-pill,
+    .micro-pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:9px 14px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.84);
+      color:var(--muted);
+      font-size:.82rem;
+      line-height:1;
+      box-shadow:0 8px 20px rgba(18,18,18,.04);
+    }
+
+    .pill strong,
+    .micro-pill strong{color:var(--ink)}
+
+    .pill.hot{
+      background:linear-gradient(135deg, rgba(125,92,255,.18), rgba(255,255,255,.92));
+      border-color:rgba(125,92,255,.26);
+    }
+
+    .hero-main{
+      display:grid;
+      grid-template-columns:minmax(0, 1.2fr) minmax(320px, .8fr);
+      gap:24px;
+      align-items:end;
+    }
+
+    .hero-copy{
+      display:grid;
+      gap:14px;
+    }
+
+    h1,h2,h3{
+      margin:0;
+      font-family:"Georgia","Iowan Old Style",serif;
+      line-height:.95;
+      letter-spacing:-.04em;
+    }
+
+    h1{
+      font-size:clamp(3.2rem, 8vw, 7rem);
+      max-width:9ch;
+    }
+
+    .lede{
+      margin:0;
+      max-width:58ch;
+      color:var(--muted);
+      line-height:1.62;
+      font-size:1.05rem;
+    }
+
+    .sticker-row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .sticker{
+      padding:10px 14px;
+      border-radius:18px;
+      font-weight:700;
+      font-size:.86rem;
+      border:1.5px solid rgba(18,18,18,.1);
+      box-shadow:0 16px 28px rgba(18,18,18,.08);
+      transform:rotate(var(--tilt, -2deg));
+    }
+
+    .sticker.red{background:var(--red);color:white;--tilt:-4deg}
+    .sticker.gold{background:var(--gold);color:#4b3500;--tilt:2deg}
+    .sticker.sky{background:var(--sky);color:#082637;--tilt:-1deg}
+    .sticker.peach{background:var(--peach);color:#4e2317;--tilt:3deg}
+    .sticker.arcade{background:var(--arcade-soft);color:#37258c;--tilt:-3deg}
+
+    .hero-card{
+      justify-self:end;
+      width:min(100%, 390px);
+      padding:18px;
+      border-radius:28px;
+      border:1px solid rgba(18,18,18,.12);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.94), rgba(248,241,255,.9));
+      box-shadow:0 24px 46px rgba(18,18,18,.08);
+      display:grid;
+      gap:14px;
+      transform:rotate(-2deg);
+    }
+
+    .hero-card h2{
+      font-size:2rem;
+    }
+
+    .hero-card p{
+      margin:0;
+      color:var(--muted);
+      line-height:1.55;
+    }
+
+    .mini-grid{
+      display:grid;
+      grid-template-columns:repeat(2, minmax(0, 1fr));
+      gap:10px;
+    }
+
+    .mini-stat{
+      padding:12px 14px;
+      border-radius:18px;
+      border:1px solid rgba(18,18,18,.08);
+      background:rgba(255,255,255,.82);
+    }
+
+    .mini-stat span{
+      display:block;
+      margin-bottom:8px;
+      font-size:.72rem;
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      color:var(--muted);
+    }
+
+    .mini-stat strong{
+      font-size:1.1rem;
+      letter-spacing:-.03em;
+    }
+
+    .scoreboard-strip{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:2px;
+    }
+
+    .score-chip{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:10px 14px;
+      border-radius:16px;
+      background:rgba(255,255,255,.86);
+      border:1px solid var(--line);
+      box-shadow:0 10px 22px rgba(23,23,23,.05);
+      font-size:.82rem;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      color:var(--muted);
+      font-weight:800;
+    }
+
+    .score-chip b{
+      color:var(--ink);
+      font-size:1rem;
+      letter-spacing:-.02em;
+    }
+
+    .ticker{
+      overflow:hidden;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:linear-gradient(90deg, #171717, #2b2355 50%, #171717);
+      color:#fff6ea;
+      padding:12px 0;
+    }
+
+    .ticker-track{
+      display:flex;
+      gap:28px;
+      white-space:nowrap;
+      min-width:max-content;
+      padding-left:28px;
+      animation:tickerMove 26s linear infinite;
+      font-weight:700;
+      letter-spacing:.04em;
+      text-transform:uppercase;
+      font-size:.82rem;
+    }
+
+    .main-grid{
+      display:grid;
+      grid-template-columns:minmax(320px, 390px) minmax(0, 1fr);
+      gap:18px;
+      align-items:start;
+    }
+
+    .stack{
+      display:grid;
+      gap:18px;
+    }
+
+    .panel{
+      position:relative;
+      overflow:hidden;
+      border:1px solid var(--line);
+      border-radius:34px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,248,237,.86));
+      box-shadow:var(--shadow);
+      padding:22px;
+      display:grid;
+      gap:18px;
+    }
+
+    .panel::before{
+      content:"";
+      position:absolute;
+      inset:auto -60px -70px auto;
+      width:180px;
+      height:180px;
+      border-radius:50%;
+      background:radial-gradient(circle, rgba(255,207,51,.2), transparent 70%);
+      pointer-events:none;
+    }
+
+    .panel.sticky{
+      position:sticky;
+      top:18px;
+    }
+
+    .panel-chaos::after{
+      content:"";
+      position:absolute;
+      inset:18px 18px auto auto;
+      width:74px;
+      height:74px;
+      border-radius:24px;
+      background:
+        linear-gradient(135deg, var(--arcade), var(--gold));
+      transform:rotate(12deg);
+      opacity:.14;
+      pointer-events:none;
+    }
+
+    .section-label{
+      margin:0 0 8px;
+      color:var(--muted);
+      line-height:1.55;
+    }
+
+    .panel h2{
+      font-size:2rem;
+    }
+
+    .field-grid{
+      display:grid;
+      gap:14px;
+    }
+
+    .field{
+      display:grid;
+      gap:8px;
+    }
+
+    label{
+      font-size:.75rem;
+      text-transform:uppercase;
+      letter-spacing:.14em;
+      color:var(--muted);
+      font-weight:700;
+    }
+
+    input[type="text"],
+    select{
+      width:100%;
+      border:1px solid var(--line);
+      border-radius:18px;
+      background:rgba(255,255,255,.92);
+      color:var(--ink);
+      padding:15px 16px;
+      outline:none;
+      transition:border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+    }
+
+    input[type="text"]:focus,
+    select:focus{
+      border-color:rgba(125,92,255,.38);
+      box-shadow:0 0 0 4px rgba(125,92,255,.12);
+      transform:translateY(-1px);
+    }
+
+    input[disabled]{
+      color:#4e463e;
+      background:linear-gradient(180deg, rgba(248,241,255,.96), rgba(255,255,255,.84));
+    }
+
+    select{
+      appearance:none;
+      background-image:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="14" height="10" viewBox="0 0 14 10"%3E%3Cpath fill="%23121212" d="M7 10 0 0h14z"/%3E%3C/svg%3E');
+      background-repeat:no-repeat;
+      background-position:right 16px center;
+      padding-right:42px;
+    }
+
+    .slider-wrap{
+      display:grid;
+      gap:10px;
+    }
+
+    input[type="range"]{
+      width:100%;
+      appearance:none;
+      height:16px;
+      border-radius:999px;
+      background:linear-gradient(90deg, var(--jade), var(--arcade) 34%, var(--gold) 68%, var(--red));
+      border:1px solid rgba(18,18,18,.14);
+    }
+
+    input[type="range"]::-webkit-slider-thumb{
+      appearance:none;
+      width:30px;
+      height:30px;
+      border-radius:50%;
+      background:#fff;
+      border:2px solid var(--ink);
+      box-shadow:0 10px 22px rgba(18,18,18,.16);
+    }
+
+    input[type="range"]::-moz-range-thumb{
+      width:30px;
+      height:30px;
+      border-radius:50%;
+      background:#fff;
+      border:2px solid var(--ink);
+      box-shadow:0 10px 22px rgba(18,18,18,.16);
+    }
+
+    .slider-row{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+    }
+
+    .hint-text{
+      font-size:.9rem;
+      line-height:1.5;
+      color:var(--muted);
+    }
+
+    .model-list{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    .model-pill{
+      background:linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,245,231,.84));
+      color:var(--ink);
+    }
+
+    .toolbar{
+      align-items:center;
+    }
+
+    .button-row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .btn{
+      appearance:none;
+      border:none;
+      border-radius:999px;
+      padding:14px 18px;
+      font-weight:800;
+      letter-spacing:.02em;
+      transition:transform .16s ease, box-shadow .16s ease, opacity .16s ease;
+    }
+
+    .btn:hover{transform:translateY(-1px)}
     .btn:active{transform:translateY(0)}
-    .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-    .mono{font-family:"IBM Plex Mono","Menlo","Consolas",monospace}
-    .pill{display:inline-flex;align-items:center;gap:8px;border:2px dashed var(--soft-line);padding:8px 12px;border-radius:14px;color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;background:rgba(255,255,255,.8)}
-    .pill input{accent-color:var(--accent2)}
-    details{background:rgba(255,255,255,.65);border:2px solid var(--soft-line);border-radius:16px;padding:12px;margin-top:16px}
-    summary{cursor:pointer;color:var(--ink);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
-    ul{padding-left:20px;margin:8px 0}
-    .footer{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;text-align:center;margin:0;padding-top:18px;border-top:2px solid var(--line)}
-    .tiny{font-size:.78rem;color:var(--muted)}
-    .kbd{border:2px solid var(--soft-line);padding:2px 6px;border-radius:6px;background:#fff;font-size:.75rem}
-    @media(max-width:820px){
-      body{padding:24px 12px}
-      .wrap{padding:28px;border-radius:22px}
-      header{flex-direction:column;align-items:flex-start;gap:16px}
-      .hero{grid-template-columns:1fr;gap:22px}
+    .btn:focus-visible{
+      outline:3px solid rgba(125,92,255,.3);
+      outline-offset:2px;
+    }
+
+    .btn-primary{
+      background:linear-gradient(135deg, var(--ink), #2e2b28);
+      color:white;
+      box-shadow:0 18px 34px rgba(18,18,18,.16);
+    }
+
+    .btn-secondary{
+      background:linear-gradient(135deg, var(--gold), #ffe58d);
+      color:#513b00;
+      box-shadow:0 14px 26px rgba(255,207,51,.24);
+    }
+
+    .btn-copy{
+      padding:9px 12px;
+      border-radius:999px;
+      background:rgba(255,255,255,.84);
+      border:1px solid var(--line);
+      color:var(--ink);
+      font-size:.82rem;
+      font-weight:700;
+      box-shadow:none;
+    }
+
+    .status{
+      min-height:22px;
+      color:var(--muted);
+      font-size:.94rem;
+    }
+
+    .status.ok{color:var(--jade)}
+    .status.error{color:#a5341c}
+
+    .round-banner{
+      display:grid;
+      gap:14px;
+      grid-template-columns:minmax(0, 1fr) auto;
+      align-items:end;
+    }
+
+    .round-banner p{
+      margin:0;
+      color:var(--muted);
+      line-height:1.56;
+    }
+
+    .storage-token{
+      align-self:start;
+      transform:rotate(2deg);
+    }
+
+    .panel.game-panel{
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.95), rgba(246,241,255,.88));
+    }
+
+    .result-grid{
+      display:grid;
+      gap:14px;
+      grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
+    }
+
+    .empty-state{
+      padding:22px;
+      border-radius:24px;
+      border:1px dashed var(--line-strong);
+      background:rgba(255,255,255,.58);
+      color:var(--muted);
+      line-height:1.6;
+    }
+
+    .result-card{
+      position:relative;
+      overflow:hidden;
+      display:grid;
+      gap:14px;
+      padding:18px;
+      border-radius:28px;
+      border:1px solid var(--line);
+      background:linear-gradient(180deg, rgba(255,255,255,.96), rgba(255,245,232,.86));
+      box-shadow:0 16px 34px rgba(18,18,18,.08);
+      animation:cardRise .35s ease both;
+    }
+
+    .result-card::before{
+      content:"";
+      position:absolute;
+      inset:auto -35px -50px auto;
+      width:140px;
+      height:140px;
+      border-radius:50%;
+      background:radial-gradient(circle, rgba(94,199,255,.18), transparent 70%);
+      pointer-events:none;
+    }
+
+    .result-card.winner{
+      border-color:rgba(239,79,52,.34);
+      box-shadow:0 20px 40px rgba(239,79,52,.12);
+    }
+
+    .result-card.failed{
+      background:linear-gradient(180deg, rgba(255,255,255,.88), rgba(249,234,227,.9));
+    }
+
+    .winner-tag{
+      background:linear-gradient(135deg, rgba(125,92,255,.18), rgba(255,207,51,.26));
+      color:#3d2a88;
+      border-color:rgba(125,92,255,.2);
+    }
+
+    .score{
+      font-size:2.25rem;
+      font-weight:900;
+      letter-spacing:-.05em;
+      line-height:1;
+    }
+
+    .score small{
+      font-size:.84rem;
+      color:var(--muted);
+      font-weight:700;
+    }
+
+    .muted{
+      color:var(--muted);
+      line-height:1.5;
+    }
+
+    .bars{
+      display:grid;
+      gap:9px;
+    }
+
+    .bar-row{
+      display:grid;
+      grid-template-columns:78px 1fr auto;
+      gap:10px;
+      align-items:center;
+      color:var(--muted);
+      font-size:.84rem;
+    }
+
+    .bar{
+      height:10px;
+      border-radius:999px;
+      background:rgba(18,18,18,.08);
+      overflow:hidden;
+    }
+
+    .bar > span{
+      display:block;
+      height:100%;
+      border-radius:inherit;
+      background:linear-gradient(90deg, var(--jade), var(--arcade), var(--gold), var(--red));
+    }
+
+    .prompt{
+      margin:0;
+      white-space:pre-wrap;
+      font-family:"SFMono-Regular","Menlo","Monaco","Courier New",monospace;
+      font-size:.88rem;
+      line-height:1.58;
+      color:#241d18;
+      padding:15px;
+      border-radius:18px;
+      border:1px solid rgba(18,18,18,.08);
+      background:linear-gradient(180deg, rgba(255,249,239,.95), rgba(250,240,227,.8));
+    }
+
+    .error-box{
+      padding:14px;
+      border-radius:18px;
+      border:1px solid rgba(239,79,52,.18);
+      background:rgba(239,79,52,.08);
+      color:#9b2d18;
+      line-height:1.5;
+    }
+
+    .board-grid{
+      display:grid;
+      grid-template-columns:minmax(0, 1fr) minmax(280px, 340px);
+      gap:18px;
+      align-items:start;
+    }
+
+    .table-wrap{
+      overflow:auto;
+      border-radius:24px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.76);
+    }
+
+    table{
+      width:100%;
+      min-width:680px;
+      border-collapse:collapse;
+    }
+
+    th,td{
+      padding:14px 16px;
+      text-align:left;
+      border-bottom:1px solid rgba(18,18,18,.08);
+      vertical-align:top;
+    }
+
+    th{
+      font-size:.76rem;
+      text-transform:uppercase;
+      letter-spacing:.14em;
+      color:var(--muted);
+    }
+
+    tbody tr:last-child td{border-bottom:none}
+
+    .rank{
+      font-weight:900;
+      font-size:1.05rem;
+    }
+
+    .recent-list{
+      display:grid;
+      gap:10px;
+    }
+
+    .recent-item{
+      padding:14px 16px;
+      border-radius:20px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.8);
+      display:grid;
+      gap:8px;
+    }
+
+    .recent-item strong{
+      display:block;
+      line-height:1.35;
+    }
+
+    .footer-note{
+      text-align:center;
+      color:var(--muted);
+      font-size:.84rem;
+      padding:2px 0 14px;
+    }
+
+    @keyframes floatBlob{
+      0%,100%{transform:translateY(0) rotate(0deg)}
+      50%{transform:translateY(12px) rotate(8deg)}
+    }
+
+    @keyframes tickerMove{
+      from{transform:translateX(0)}
+      to{transform:translateX(-50%)}
+    }
+
+    @keyframes cardRise{
+      from{opacity:0;transform:translateY(8px) scale(.99)}
+      to{opacity:1;transform:translateY(0) scale(1)}
+    }
+
+    @media (max-width: 1100px){
+      .hero-main,
+      .main-grid,
+      .board-grid{
+        grid-template-columns:1fr;
+      }
+
+      .hero-card{
+        justify-self:start;
+        transform:none;
+      }
+
+      .panel.sticky{
+        position:relative;
+        top:auto;
+      }
+    }
+
+    @media (max-width: 720px){
+      body{padding:10px}
+      .hero,.panel{padding:18px;border-radius:28px}
+      h1{font-size:clamp(2.7rem, 12vw, 4.4rem)}
+      .mini-grid{grid-template-columns:1fr}
+      .round-banner{grid-template-columns:1fr}
+      .bar-row{grid-template-columns:70px 1fr auto}
+      table{min-width:580px}
+      .ticker-track{animation-duration:18s}
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      html{scroll-behavior:auto}
+      *,*::before,*::after{animation:none !important;transition:none !important}
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div class="logo">
-        <img src="logo.svg" alt="Chaos Prompt Generator logo">
-        <span>Chaos Prompt Generator</span>
-      </div>
-      <span class="badge">Built by RachellDev</span>
-    </header>
-
+  <main class="app">
     <section class="hero">
-      <div class="hero-copy">
-        <h1>Chaotic prompts for Sora 2</h1>
-      </div>
-    </section>
-
-    <section class="grid">
-      <div class="card">
-        <div class="inner">
-          <h2>Prompt Ingredients</h2>
-          <label>Main subject</label>
-          <input id="subject" type="text" placeholder="pirate cat; neon courier; synth-pop historian"/>
-          <label>Action</label>
-          <input id="action" type="text" placeholder="racing a hover taxi; glitching into frame; dueling with bubble tea"/>
+      <div class="hero-top">
+        <div class="brand">
+          <img src="logo.svg" alt="Chaos Prompt Battleground logo" />
+          <span>Chaos Prompt Battleground</span>
         </div>
+        <span class="pill hot"><strong>Arcade mode</strong> random prompt arena</span>
       </div>
 
-      <div class="card">
-        <div class="inner">
-          <h2>Look + Camera</h2>
-          <div class="row">
-            <div>
-              <label>Framing</label>
-              <select id="framing">
-                <option>wide</option>
-                <option>medium</option>
-                <option>medium close‑up</option>
-                <option>close‑up</option>
-                <option>extreme wide</option>
-                <option>over-the-shoulder</option>
-                <option>low-angle hero</option>
-                <option>overhead top shot</option>
-                <option>handheld POV</option>
-              </select>
+      <div class="hero-main">
+        <div class="hero-copy">
+          <div class="sticker-row">
+            <span class="sticker red">coding</span>
+            <span class="sticker gold">image</span>
+            <span class="sticker sky">story</span>
+            <span class="sticker peach">game</span>
+            <span class="sticker arcade">boss round</span>
+          </div>
+
+          <h1>Prompt riot, now with arcade energy.</h1>
+          <p class="lede">
+            This arena throws the same chaotic brief at several models and scores who invents the sharpest prompt. One round might become a code challenge, the next a fake trailer, the next a cursed product shoot.
+          </p>
+          <div class="scoreboard-strip">
+            <span class="score-chip">mode <b>versus</b></span>
+            <span class="score-chip">style <b>playful</b></span>
+            <span class="score-chip">reward <b>leaderboard points</b></span>
+          </div>
+        </div>
+
+        <aside class="hero-card">
+          <h2>Every run feels different.</h2>
+          <p>
+            Leave the lane on random and let the battleground remix the category, mission, vibe, and wild card for you.
+          </p>
+          <div class="mini-grid">
+            <div class="mini-stat">
+              <span>Prompt types</span>
+              <strong>Anything goes</strong>
             </div>
-            <div>
-              <label>Camera move</label>
-              <select id="move">
-                <option>dolly in</option>
-                <option>dolly out</option>
-                <option>handheld walk</option>
-                <option>static locked</option>
-                <option>slow pan</option>
-              </select>
+            <div class="mini-stat">
+              <span>Scoring</span>
+              <strong>Chaos + clarity</strong>
+            </div>
+            <div class="mini-stat">
+              <span>Storage</span>
+              <strong>Local file only</strong>
+            </div>
+            <div class="mini-stat">
+              <span>Rounds</span>
+              <strong>Always remixed</strong>
             </div>
           </div>
-          <label>Lighting vibe</label>
-          <select id="light">
-            <option>soft daylight</option>
-            <option>golden hour</option>
-            <option>neon glow</option>
-            <option>moody overcast</option>
-            <option>harsh spotlight</option>
-            <option>rain-soaked neon</option>
-            <option>bioluminescent midnight</option>
-            <option>stage strobe pulses</option>
-            <option>dusky lantern-lit</option>
-            <option>underwater caustics</option>
-          </select>
-          <label>Audio cue</label>
-          <select id="audio">
-            <option value="">Let chaos choose the soundtrack</option>
-            <option>analog synth swell, glitchy riser, crowd gasp FX</option>
-            <option>vintage drum break with chopped vox</option>
-            <option>lo-fi radio static morphing into hyperpop drop</option>
-            <option>distorted stadium chant with sub-bass swells</option>
-            <option>orchestral hits over sci-fi braams</option>
-            <option>8-bit arpeggios crashing into dubstep wobble</option>
-            <option>loose jazz trio with record crackle</option>
-            <option>percussive taiko with metallic rattles</option>
-            <option>whispered choir with reversed cymbals</option>
-            <option>garage punk guitar with cassette tape hiss</option>
-          </select>
+        </aside>
+      </div>
+
+      <div class="ticker" aria-hidden="true">
+        <div class="ticker-track">
+          <span>coding prompts</span>
+          <span>image prompts</span>
+          <span>story prompts</span>
+          <span>game prompts</span>
+          <span>marketing prompts</span>
+          <span>worldbuilding prompts</span>
+          <span>roleplay prompts</span>
+          <span>music prompts</span>
+          <span>coding prompts</span>
+          <span>image prompts</span>
+          <span>story prompts</span>
+          <span>game prompts</span>
+          <span>marketing prompts</span>
+          <span>worldbuilding prompts</span>
+          <span>roleplay prompts</span>
+          <span>music prompts</span>
         </div>
       </div>
     </section>
 
-    <section class="card">
-      <div class="inner">
-        <h2>Chaos Console</h2>
-        <label>Chaos level <span class="tiny">(adds wild adjectives and twists)</span></label>
-        <input id="chaos" class="slider" type="range" min="0" max="100" value="55" />
-        <div class="tools">
-          <span id="chaosVal" class="pill">55%</span>
-          <button class="btn primary" id="generate">Generate</button>
-        </div>
+    <section class="main-grid">
+      <div class="stack">
+        <section class="panel panel-chaos game-panel sticky">
+          <div class="section-head">
+            <div>
+              <h2>Player One Console</h2>
+              <p class="section-label">Give the system a seed if you want, or keep it loose and let the round mutate.</p>
+            </div>
+          </div>
+
+          <form id="battleForm" class="field-grid">
+            <div class="field">
+              <label for="hint">Optional Seed Idea</label>
+              <input id="hint" name="hint" type="text" placeholder="frog accountant, haunted office, suspicious moon hotel" />
+            </div>
+
+            <div class="field">
+              <label for="lane">Prompt Lane</label>
+              <select id="lane" name="lane">
+                <option value="anything">anything random</option>
+                <option value="coding">coding</option>
+                <option value="image">image</option>
+                <option value="video">video</option>
+                <option value="story">story</option>
+                <option value="roleplay">roleplay</option>
+                <option value="game">game design</option>
+                <option value="marketing">marketing</option>
+                <option value="text">writing</option>
+                <option value="worldbuilding">worldbuilding</option>
+                <option value="audio">music or audio</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="randomness">Round Mode</label>
+              <input id="randomness" type="text" value="always random, remixed every match" disabled />
+            </div>
+
+            <div class="field">
+              <label for="laneNote">Arena Rule</label>
+              <input id="laneNote" type="text" value="They invent prompts, not the answers." disabled />
+            </div>
+
+            <div class="field">
+              <label for="chaos">Chaos Level</label>
+              <div class="slider-wrap">
+                <input id="chaos" name="chaos" type="range" min="0" max="100" value="68" />
+                <div class="slider-row">
+                  <span id="chaosLabel" class="pill"><strong>68%</strong> boldly surreal</span>
+                  <span class="hint-text">Higher chaos means bigger swings, stranger twists, and less polite ideas.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="toolbar">
+              <div>
+                <label>Model Lineup</label>
+                <div id="modelList" class="model-list"></div>
+              </div>
+
+              <div class="button-row">
+                <button type="button" id="shuffleBtn" class="btn btn-secondary">Remix Seed</button>
+                <button type="submit" id="runBtn" class="btn btn-primary">Start Match</button>
+              </div>
+            </div>
+
+            <div id="status" class="status" aria-live="polite"></div>
+          </form>
+        </section>
+      </div>
+
+      <div class="stack">
+        <section class="panel">
+          <div class="round-banner">
+            <div>
+              <h2>Live Match</h2>
+              <p id="battleSummary">No battle yet. Launch one to see the contenders.</p>
+            </div>
+            <span id="storageBadge" class="pill storage-token"><strong>Leaderboard</strong> waiting to load</span>
+          </div>
+
+          <div id="battleGrid" class="result-grid">
+            <div class="empty-state">
+              Your contender cards will appear here with their full prompt, score bars, and winner badge.
+            </div>
+          </div>
+        </section>
+
+        <section class="board-grid">
+          <section class="panel">
+            <div class="section-head">
+              <div>
+                <h2>High Scores</h2>
+                <p class="section-label">Running standings from your local <code>leaderboard.json</code> file.</p>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Model</th>
+                    <th>Wins</th>
+                    <th>Runs</th>
+                    <th>Win Rate</th>
+                    <th>Avg Score</th>
+                    <th>Best</th>
+                    <th>Last</th>
+                  </tr>
+                </thead>
+                <tbody id="leaderboardBody">
+                  <tr>
+                    <td colspan="8" class="muted">Leaderboard is empty.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="section-head">
+              <div>
+                <h2>Recent Matches</h2>
+                <p class="section-label">A fast read on the last rounds and winners.</p>
+              </div>
+            </div>
+
+            <div id="recentBattles" class="recent-list">
+              <div class="empty-state">No rounds recorded yet.</div>
+            </div>
+          </section>
+        </section>
       </div>
     </section>
 
-    <section class="card">
-      <div class="inner">
-        <h2>Prompt Output</h2>
-        <textarea id="out" class="mono" placeholder="Your Sora 2 prompt will appear here…"></textarea>
-        <div class="tools">
-          <button class="btn accent" id="copy">Copy</button>
-          <span class="tiny">Tip: long‑press inside the box to select on older iOS.</span>
-        </div>
-      </div>
-    </section>
+    <p class="footer-note">Tip: keep the lane on <code>anything random</code> if you want the broadest, weirdest prompt mix.</p>
+  </main>
 
-    <p class="footer">All synthesis happens on-device. Stay playful, stay weird.</p>
-  </div>
+  <script>
+    const $ = (selector) => document.querySelector(selector);
 
-<script>
-const $ = sel => document.querySelector(sel);
-const els = {
-  subject: $('#subject'), action: $('#action'),
-  framing: $('#framing'), move: $('#move'),
-  light: $('#light'), audio: $('#audio'), chaos: $('#chaos'),
-  chaosVal: $('#chaosVal'), out: $('#out'),
-  gen: $('#generate'), copy: $('#copy')
-};
+    const els = {
+      form: $('#battleForm'),
+      hint: $('#hint'),
+      lane: $('#lane'),
+      chaos: $('#chaos'),
+      chaosLabel: $('#chaosLabel'),
+      modelList: $('#modelList'),
+      status: $('#status'),
+      runBtn: $('#runBtn'),
+      shuffleBtn: $('#shuffleBtn'),
+      battleGrid: $('#battleGrid'),
+      battleSummary: $('#battleSummary'),
+      leaderboardBody: $('#leaderboardBody'),
+      recentBattles: $('#recentBattles'),
+      storageBadge: $('#storageBadge')
+    };
 
-// -------- suggestion pools --------
-const POOLS = {
-  subjects:[
-    'pirate cat','juggling octopus','skateboarding grandma','androgynous android barista','frog in a tux',
-    'astronaut dog','wizard raccoon','talking traffic cone','inflatable dinosaur','mime detective'
-  ],
-  actions:[
-    'chasing a flying donut','speed‑walking with tiny steps','attempting a cartwheel','having a rap battle with a seagull',
-    'juggling tacos','arguing with a vending machine','doing parkour between couches','moonwalking badly','riding a Roomba',
-    'conducting an invisible orchestra'
-  ]
-};
+    const POOLS = {
+      hints: [
+        'jellyfish lawyer',
+        'tiny cursed office',
+        'arcade prophet with a clipboard',
+        'haunted karaoke submarine',
+        'doomed wellness startup',
+        'frog accountant with big dreams',
+        'solar punk flea market',
+        'suspicious moon hotel',
+        'vending machine oracle',
+        'broken time-share wizard'
+      ]
+    };
 
-const PLACES = [
-  'mint-green command center','midnight arcade pier','rooftop noodle lab','underground mushroom subway',
-  'neon jungle mall','haunted bowling alley','desert gas station in the rain','festival of paper lanterns'
-];
+    let modelLineup = [];
+    let loading = false;
 
-const AUDIO_FALLBACKS = [
-  'analog synth swell, glitchy riser, crowd gasp FX',
-  'vintage drum break with chopped vox',
-  'lo-fi radio static morphing into hyperpop drop',
-  'distorted stadium chant with sub-bass swells',
-  'orchestral hits over sci-fi braams',
-  '8-bit arpeggios crashing into dubstep wobble',
-  'loose jazz trio with record crackle',
-  'percussive taiko with metallic rattles',
-  'whispered choir with reversed cymbals',
-  'garage punk guitar with cassette tape hiss'
-];
+    init();
 
-const CHAOS_TONES = [
-  'grounded and believable',
-  'playfully heightened',
-  'boldly surreal',
-  'full-on glitch carnival'
-];
+    async function init() {
+      shuffleBrief();
+      updateChaosLabel();
+      bindEvents();
+      await refreshLeaderboard();
+    }
 
-const CONSTRAINT_SNIPPETS = [
-  'keep physical beats feasible',
-  'ensure primary subject stays sharp',
-  'avoid motion blur that obscures action',
-  'maintain smooth camera stability',
-  'protect viewers from rapid strobe',
-  'respect simple staging for clean silhouettes',
-  'retain legible facial expressions',
-  'prevent overlapping props from blocking talent',
-  'honor safety rigging limits',
-  'stay within practical VFX scope'
-];
+    function bindEvents() {
+      els.chaos.addEventListener('input', updateChaosLabel);
+      els.shuffleBtn.addEventListener('click', shuffleBrief);
+      els.form.addEventListener('submit', runBattle);
+    }
 
-const SYSTEM_PROMPT = `You are Chaos Director, a veteran Sora v2 prompt engineer.
-Craft 15-second video prompts that are cinematic, character-driven, and wildly imaginative when asked.
-Always reply with ONLY the prompt text—no commentary, no prefacing.
-Use exactly five lines formatted as:
-Camera: <shot details with framing + move + lighting>.
-Scene: <vivid subject, action, environment>.
-Chaos Beats: <1-2 dynamic twists or emergent moments>.
-Audio: <sound design or musical cues>.
-Constraints: <3-4 concise guardrails ensuring production-ready realism, varied phrasing each time>.
-Keep each line punchy; amplify energy based on the provided chaos slider.`;
+    function shuffleBrief() {
+      els.hint.value = pick(POOLS.hints);
+      els.lane.value = 'anything';
+      updateStatus('Fresh random seed loaded.', 'ok');
+    }
 
-// -------- helpers --------
-const pick = arr => arr[(Math.random()*arr.length)|0];
-const clamp = (v,min,max)=>Math.max(min,Math.min(max,v));
+    function updateChaosLabel() {
+      const value = Number(els.chaos.value);
+      els.chaosLabel.innerHTML = '<strong>' + value + '%</strong> ' + escapeHtml(chaosTone(value));
+    }
 
-function buildUserPrompt(ctx){
-  return [
-    'Sora v2 prompt request.',
-    `Chaos slider: ${ctx.chaos}/100 (${ctx.chaosTone}).`,
-    'Respect the creative controls and invent stellar details when blanks are provided.',
-    `Subject: ${ctx.subject}`,
-    `Action: ${ctx.action}`,
-    `Setting request: ${ctx.location}`,
-    `Camera framing: ${ctx.framing}`,
-    `Camera move: ${ctx.move}`,
-    `Lighting vibe: ${ctx.light}`,
-    `Audio cue: ${ctx.audio}`,
-    '',
-    'Requirements:',
-    '- Obey the five-line format from the system prompt.',
-    '- Use present tense, crisp cinematic language.',
-    '- Fuse chaos energy into the Scene + Chaos Beats lines while keeping things filmable.',
-    '- Constraints line: pick 3-4 short guardrails appropriate to the request; vary wording every time.',
-    '- Never mention you are an AI or explain the choices.',
-    ''
-  ].join('\n');
-}
+    async function refreshLeaderboard() {
+      try {
+        const response = await fetch('/api/leaderboard');
+        if (!response.ok) throw new Error('Unable to load leaderboard');
+        const data = await response.json();
+        modelLineup = Array.isArray(data.models) ? data.models : [];
+        renderModels(modelLineup);
+        renderLeaderboard(data.leaderboard);
+        renderRecent(data.leaderboard);
+        renderStorage(data.leaderboard);
+      } catch (error) {
+        updateStatus(error.message || 'Could not load leaderboard.', 'error');
+        renderModels([]);
+      }
+    }
 
-function localFallback(ctx){
-  const chaos = ctx.chaos;
-  const adjectives = chaos>80?['hyper-surreal','glitch-streaked','neon-dripping']:
-                    chaos>60?['punchy','kaleidoscopic','electric']:
-                    chaos>40?['stylized','dynamic']:
-                    chaos>20?['playful','slightly off-kilter']:
-                    ['grounded','polished'];
-  const chaosBeat = chaos>70
-    ? `Chaos Beats: sudden ${pick(['time-loop flickers','strobe portal ripples','confetti explosions'])} as ${ctx.subject.split(' ')[0]} dodges a shower of holographic icons.`
-    : `Chaos Beats: subtle ${pick(['lens-flares','slow-motion zoom','camera whip'])} to accent the action.`;
-  const constraintsLine = buildConstraintsLine();
-  return [
-    `Camera: ${capitalize(ctx.framing)} framing. Smooth ${ctx.move} with ${ctx.light}.`,
-    `Scene: ${capitalize(ctx.subject)} ${ctx.action} through ${ctx.location}, ${adjectives.join(', ')} energy.`,
-    chaosBeat,
-    `Audio: ${ctx.audio}.`,
-    constraintsLine
-  ].join('\n');
-}
+    async function runBattle(event) {
+      event.preventDefault();
+      if (loading) return;
 
-function capitalize(s){return s? s[0].toUpperCase()+s.slice(1) : s}
+      const payload = {
+        hint: els.hint.value.trim(),
+        lane: els.lane.value,
+        chaos: Number(els.chaos.value)
+      };
 
-async function requestGroq({system,user,temperature}){
-  const res = await fetch('/api/prompt',{
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({system,user,temperature})
-  });
-  if(!res.ok){
-    const text = await res.text();
-    throw new Error(`Groq request failed: ${res.status} ${text}`);
-  }
-  const data = await res.json();
-  return (data.prompt||'').trim();
-}
+      setLoading(true);
+      updateStatus('Running the match. This can take a few seconds.', '');
 
-function chaosTone(level){
-  if(level<25) return CHAOS_TONES[0];
-  if(level<50) return CHAOS_TONES[1];
-  if(level<75) return CHAOS_TONES[2];
-  return CHAOS_TONES[3];
-}
+      try {
+        const response = await fetch('/api/battle', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
 
-function buildConstraintsLine(){
-  const shuffled = [...CONSTRAINT_SNIPPETS].sort(()=>Math.random()-.5);
-  const slice = shuffled.slice(0,3 + ((Math.random()*100)>65?1:0));
-  return 'Constraints: ' + slice.join(', ') + '.';
-}
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const message = data.error || 'Battle failed.';
+          renderBattle(data.battle || null);
+          throw new Error(message);
+        }
 
-let loading=false;
-function setLoading(isLoading){
-  loading = isLoading;
-  els.gen.disabled = isLoading;
-  els.gen.textContent = isLoading? 'Generating…' : 'Generate';
-}
+        renderBattle(data.battle);
+        renderLeaderboard(data.leaderboard);
+        renderRecent(data.leaderboard);
+        renderStorage(data.leaderboard);
+        updateStatus('Match complete. Leaderboard updated.', 'ok');
+      } catch (error) {
+        updateStatus(error.message || 'Battle failed.', 'error');
+      } finally {
+        setLoading(false);
+      }
+    }
 
-// -------- UI events --------
-els.chaos.addEventListener('input',()=>els.chaosVal.textContent = els.chaos.value + '%');
+    function renderModels(models) {
+      if (!models.length) {
+        els.modelList.innerHTML = '<span class="micro-pill">No models configured yet.</span>';
+        return;
+      }
 
-els.gen.addEventListener('click',async ()=>{
-  if(loading) return;
-  const chaosVal = +els.chaos.value;
-  const ctx = {
-    chaos: chaosVal,
-    chaosTone: chaosTone(chaosVal),
-    subject: els.subject.value.trim() || pick(POOLS.subjects),
-    action: els.action.value.trim() || pick(POOLS.actions),
-    location: pick(PLACES),
-    framing: els.framing.value,
-    move: els.move.value,
-    light: els.light.value,
-    audio: els.audio.value.trim() || pick(AUDIO_FALLBACKS)
-  };
+      els.modelList.innerHTML = models
+        .map((model) => '<span class="model-pill">' + escapeHtml(model) + '</span>')
+        .join('');
+    }
 
-  const userPrompt = buildUserPrompt(ctx);
-  const temperature = clamp(0.55 + (chaosVal/100)*0.35, 0.55, 0.9);
+    function renderBattle(battle) {
+      if (!battle || !Array.isArray(battle.results) || !battle.results.length) {
+        els.battleSummary.textContent = 'No match yet. Start one to see the contenders.';
+        els.battleGrid.innerHTML = '<div class="empty-state">Your contender cards will appear here with their full prompt, score bars, and winner badge.</div>';
+        return;
+      }
 
-  setLoading(true);
-  try{
-    const prompt = await requestGroq({system:SYSTEM_PROMPT,user:userPrompt,temperature});
-    if(!prompt) throw new Error('Empty response from Groq');
-    els.out.value = prompt;
-  }catch(err){
-    console.error(err);
-    els.out.value = localFallback(ctx);
-    toast('Groq unavailable — used local chaos fallback');
-  }finally{
-    setLoading(false);
-    els.out.scrollIntoView({behavior:'smooth',block:'center'});
-  }
-});
+      const winnerModel = battle.winner?.model || '';
+      const summaryBits = [
+        battle.seed.laneLabel,
+        battle.seed.mission,
+        battle.seed.hint || 'no seed idea'
+      ];
 
-els.copy.addEventListener('click',copyOut);
+      els.battleSummary.textContent = battle.winner
+        ? winnerModel + ' won a ' + summaryBits.join(' · ') + ' round with ' + battle.winner.score.total + '/100.'
+        : 'This round had no winner.';
 
-// -------- copy helper --------
-async function copyOut(){
-  try{
-    await navigator.clipboard.writeText(els.out.value);
-    toast('Copied');
-  }catch(e){
-    els.out.focus();
-    els.out.select();
-    document.execCommand('copy');
-    toast('Copied (fallback)');
-  }
-}
+      els.battleGrid.innerHTML = battle.results.map((result) => buildResultCard(result, winnerModel)).join('');
+      els.battleGrid.querySelectorAll('[data-copy-prompt]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const prompt = button.getAttribute('data-copy-prompt') || '';
+          await copyText(prompt);
+        });
+      });
+    }
 
-// -------- tiny toast --------
-let toastDiv;
-function toast(msg){
-  if(!toastDiv){toastDiv=document.createElement('div');document.body.appendChild(toastDiv);}
-  toastDiv.textContent=msg;
-  Object.assign(toastDiv.style,{
-    position:'fixed',left:'50%',bottom:`calc(18px + env(safe-area-inset-bottom))`,transform:'translateX(-50%)',
-    background:'rgba(255,255,255,.1)',border:'1px solid rgba(255,255,255,.2)',padding:'10px 12px',borderRadius:'12px',
-    color:'var(--ink)',backdropFilter:'blur(6px)',zIndex:99,transition:'opacity .2s',opacity:1
-  });
-  clearTimeout(toastDiv._t);
-  toastDiv._t=setTimeout(()=>toastDiv.style.opacity=0,1400);
-}
+    function buildResultCard(result, winnerModel) {
+      if (result.status !== 'ok') {
+        return [
+          '<article class="result-card failed">',
+          '<div class="card-top">',
+          '<div><h3>' + escapeHtml(result.model) + '</h3><div class="muted">Model failed this round</div></div>',
+          '<span class="micro-pill">error</span>',
+          '</div>',
+          '<div class="error-box">' + escapeHtml(result.error || 'Unknown error') + '</div>',
+          '</article>'
+        ].join('');
+      }
 
-// -------- init --------
-generatePromptInitial();
+      const isWinner = result.model === winnerModel;
+      const breakdown = result.score.breakdown;
 
-function generatePromptInitial(){
-  els.out.value = localFallback({
-    chaos:+els.chaos.value,
-    chaosTone: chaosTone(+els.chaos.value),
-    subject: pick(POOLS.subjects),
-    action: pick(POOLS.actions),
-    location: pick(PLACES),
-    framing: els.framing.value,
-    move: els.move.value,
-    light: els.light.value,
-    audio: pick(AUDIO_FALLBACKS)
-  });
-}
-</script>
+      return [
+        '<article class="result-card' + (isWinner ? ' winner' : '') + '">',
+        '<div class="card-top">',
+        '<div>',
+        '<h3>' + escapeHtml(result.model) + '</h3>',
+        '<div class="muted">' + escapeHtml(result.score.summary) + '</div>',
+        '</div>',
+        isWinner ? '<span class="micro-pill winner-tag">round winner</span>' : '<span class="micro-pill">contender</span>',
+        '</div>',
+        '<div class="score-row">',
+        '<div class="score">' + result.score.total + ' <small>/ 100</small></div>',
+        '<button class="btn btn-copy" data-copy-prompt="' + escapeAttribute(result.prompt) + '">Copy Prompt</button>',
+        '</div>',
+        '<div class="bars">',
+        buildBar('format', breakdown.format, 26),
+        buildBar('chaos', breakdown.chaos, 34),
+        buildBar('range', breakdown.range, 22),
+        buildBar('control', breakdown.control, 18),
+        '</div>',
+        '<pre class="prompt">' + escapeHtml(result.prompt) + '</pre>',
+        '</article>'
+      ].join('');
+    }
+
+    function buildBar(label, value, max) {
+      const width = Math.max(0, Math.min(100, Math.round((value / max) * 100)));
+      return [
+        '<div class="bar-row">',
+        '<span>' + escapeHtml(label) + '</span>',
+        '<div class="bar"><span style="width:' + width + '%"></span></div>',
+        '<strong>' + value + '</strong>',
+        '</div>'
+      ].join('');
+    }
+
+    function renderLeaderboard(leaderboard) {
+      const models = leaderboard?.models || [];
+      if (!models.length) {
+        els.leaderboardBody.innerHTML = '<tr><td colspan="8" class="muted">Leaderboard is empty.</td></tr>';
+        return;
+      }
+
+      els.leaderboardBody.innerHTML = models.map((entry, index) => {
+        return [
+          '<tr>',
+          '<td class="rank">' + (index + 1) + '</td>',
+          '<td><strong>' + escapeHtml(entry.model) + '</strong><div class="muted">' + escapeHtml(entry.lastSummary || '') + '</div></td>',
+          '<td>' + entry.wins + '</td>',
+          '<td>' + entry.runs + '</td>',
+          '<td>' + entry.winRate + '%</td>',
+          '<td>' + entry.averageScore + '</td>',
+          '<td>' + entry.bestScore + '</td>',
+          '<td>' + entry.lastScore + '</td>',
+          '</tr>'
+        ].join('');
+      }).join('');
+    }
+
+    function renderRecent(leaderboard) {
+      const recentBattles = leaderboard?.recentBattles || [];
+      if (!recentBattles.length) {
+        els.recentBattles.innerHTML = '<div class="empty-state">No rounds recorded yet.</div>';
+        return;
+      }
+
+      els.recentBattles.innerHTML = recentBattles.map((battle) => {
+        const winner = battle.winner
+          ? escapeHtml(battle.winner.model + ' won with ' + battle.winner.score + '/100')
+          : 'No winner';
+
+        return [
+          '<article class="recent-item">',
+          '<div>',
+          '<strong>' + escapeHtml(battle.laneLabel || 'random prompt') + ' · ' + escapeHtml(battle.mission || 'surprise round') + '</strong>',
+          '<div class="muted">Chaos ' + battle.chaos + '% · ' + escapeHtml(battle.hint || 'no seed idea') + '</div>',
+          '</div>',
+          '<span class="micro-pill">' + winner + '</span>',
+          '</article>'
+        ].join('');
+      }).join('');
+    }
+
+    function renderStorage(leaderboard) {
+      if (!leaderboard) return;
+      if (leaderboard.persisted) {
+        els.storageBadge.innerHTML = '<strong>Leaderboard</strong> saved to disk';
+      } else {
+        els.storageBadge.innerHTML = '<strong>Leaderboard</strong> memory only';
+      }
+    }
+
+    function setLoading(isLoading) {
+      loading = isLoading;
+      els.runBtn.disabled = isLoading;
+      els.shuffleBtn.disabled = isLoading;
+      els.runBtn.style.opacity = isLoading ? '.76' : '1';
+      els.runBtn.textContent = isLoading ? 'Running...' : 'Start Match';
+    }
+
+    function updateStatus(message, tone) {
+      els.status.textContent = message || '';
+      els.status.className = 'status' + (tone ? ' ' + tone : '');
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        updateStatus('Prompt copied.', 'ok');
+      } catch {
+        updateStatus('Clipboard failed on this browser.', 'error');
+      }
+    }
+
+    function chaosTone(level) {
+      if (level < 25) return 'lightly weird';
+      if (level < 50) return 'playfully strange';
+      if (level < 75) return 'boldly surreal';
+      return 'full goblin mode';
+    }
+
+    function pick(items) {
+      return items[Math.floor(Math.random() * items.length)];
+    }
+
+    function escapeHtml(value) {
+      return String(value || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttribute(value) {
+      return escapeHtml(value).replace(/\n/g, '&#10;');
+    }
+  </script>
 </body>
 </html>

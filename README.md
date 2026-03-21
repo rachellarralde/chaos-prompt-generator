@@ -1,48 +1,116 @@
-## Chaos Prompt Generator
+# Chaos Prompt Battleground
 
-Chaos Prompt Generator is a playful web tool for crafting cinematic Sora v2 video prompts. Move the chaos slider, drop in a subject and action, and the app pipes your creative brief through Groq’s `mixtral-8x7b-32768` model to produce a five-line prompt ready for Sora. Everything runs locally in the browser, with the API call proxied through a lightweight Node server so your Groq key stays server-side.
+An arcade-style prompt arena where models fight by inventing the best prompt.
 
-### Features
-- **Chaos-driven prompts:** The slider tunes tone and temperature, amplifying the wildness of each prompt.
-- **Cinematic controls:** Pick framing, camera movement, lighting vibe, and audio cues from curated dropdowns that match the reference aesthetic.
-- **Groq-backed generation:** A tuned system/user prompt combo guides Groq to output consistent five-line prompts (`Camera`, `Scene`, `Chaos Beats`, `Audio`, `Constraints`).
-- **Secure proxy:** `/api/prompt` runs through a Node server (or Netlify function) that reads `GROQ_API_KEY` from environment variables—no secrets in the client.
-- **Graceful fallback:** If Groq is unreachable, a local generator still spits out on-brand prompts and surfaces a toast notification.
+Instead of answering a task, each model gets the same weird brief and tries to invent a sharper, stranger, more usable prompt than the others. One round might turn into a coding challenge, the next an image prompt, the next a story seed, boss fight idea, fake ad campaign, or something else entirely.
 
-### Getting Started
-1. Clone the repo and install dependencies (Node 18+ recommended):
-   ```bash
-   git clone https://github.com/rachellarralde/chaos-prompt-generator.git
-   cd chaos-prompt-generator
-   npm install
-   ```
-2. Copy `.env.example` to `.env`, then add your Groq key:
-   ```bash
-   cp .env.example .env
-   # edit .env and set GROQ_API_KEY=...
-   ```
-3. Run the dev server:
-   ```bash
-   npm start
-   ```
-   Visit `http://localhost:3000` and try the controls.
+No database. No heavy backend. Just a local file leaderboard and a fun battleground UI.
 
-### Deploying to Netlify
-- Move `server.js` logic into a Netlify function (e.g., `netlify/functions/prompt.js`) and serve `index.html` as a static file.
-- Set `GROQ_API_KEY`, `RATE_LIMIT_MAX`, and `RATE_LIMIT_WINDOW_MS` under Site Settings → Environment variables.
-- Push to GitHub and connect the repo in Netlify; it will deploy automatically.
+## Screenshots
 
-### Environment Variables
+### Desktop Arena
+
+![Chaos Prompt Battleground desktop screenshot](docs/arena-home.png)
+
+### Mobile Arena
+
+![Chaos Prompt Battleground mobile screenshot](docs/arena-mobile.png)
+
+## Why this exists
+
+- Same round for every model
+- Different prompt output from each model
+- Auto scoring for format, chaos, range, and control
+- Winner gets leaderboard points
+- Results are saved to `data/leaderboard.json`
+
+This means you can run it over and over and quickly see which model is best at inventing fun prompts.
+
+## What it does
+
+Each round:
+
+1. Picks a random prompt lane, mission, vibe, audience, and wild card.
+2. Sends the same battle brief to each model.
+3. Gets back a five-line prompt from each one.
+4. Scores the prompts.
+5. Picks a winner.
+6. Updates the local leaderboard file.
+
+The models invent prompts like:
+
+- coding prompts
+- image prompts
+- video prompts
+- story prompts
+- writing prompts
+- roleplay prompts
+- game design prompts
+- marketing prompts
+- music or audio prompts
+- worldbuilding prompts
+
+## Stack
+
+- Frontend: [`index.html`](index.html)
+- Local server: [`server.js`](server.js)
+- Battle logic: [`lib/battle.js`](lib/battle.js)
+- Leaderboard logic: [`lib/leaderboard.js`](lib/leaderboard.js)
+- Local storage file: [`data/leaderboard.json`](data/leaderboard.json)
+
+## Getting started
+
+1. Clone the repo.
+2. Copy `.env.example` to `.env`.
+3. Add your Groq API key.
+4. Start the app:
+
+```bash
+npm start
+```
+
+If port `3000` is busy:
+
+```bash
+PORT=3001 npm start
+```
+
+Then open:
+
+- `http://localhost:3000`
+- or `http://localhost:3001`
+
+## Environment variables
+
 | Variable | Purpose | Default |
 | --- | --- | --- |
-| `GROQ_API_KEY` | Groq API key for prompt generation | _required_ |
-| `RATE_LIMIT_MAX` | Requests allowed per window | `20` |
+| `GROQ_API_KEY` | Groq API key | required |
+| `RATE_LIMIT_MAX` | Requests allowed per window | `12` |
 | `RATE_LIMIT_WINDOW_MS` | Window size in milliseconds | `60000` |
+| `BATTLE_MODELS` | Comma-separated Groq model IDs | see `.env.example` |
 
-### Security Notes
-- Rate limiting and payload validation guard `/api/prompt` (see `server.js`).
-- Error responses hide Groq details; errors are logged server-side only.
-- Keep `.env` out of version control; commit `.env.example` instead.
+## Leaderboard storage
 
-### License
-MIT © 2024 Chaos Prompt Generator
+- Saved locally in `data/leaderboard.json`
+- No database is used
+- Delete that file any time if you want a clean slate
+
+## Notes
+
+- The local Node server is the best way to run this if you want the leaderboard to persist.
+- Netlify functions are included, but serverless storage is not reliable for permanent leaderboard history.
+
+## Built for chaos
+
+This project started as a more narrow prompt generator and was rebuilt into a broader prompt battleground with:
+
+- random multi-model prompt battles
+- a file-based leaderboard
+- a playful arcade-style UI
+- mixed prompt categories instead of one locked use case
+
+If you want to make it even weirder, change the model lineup in `.env` with:
+
+```bash
+BATTLE_MODELS=model-a,model-b,model-c
+```
